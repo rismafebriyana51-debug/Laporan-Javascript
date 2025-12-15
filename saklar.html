@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lampu Interaktif</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background 0.5s ease;
+            overflow: hidden;
+        }
+
+        body.light-on {
+            background: linear-gradient(135deg, #87ceeb 0%, #ffd700 100%);
+        }
+
+        body.light-off {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        .container {
+            text-align: center;
+            position: relative;
+        }
+
+        .room {
+            position: relative;
+            width: 400px;
+            height: 500px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .light-bulb {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 30px;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .light-bulb:hover {
+            transform: scale(1.1);
+        }
+
+        .bulb {
+            width: 80px;
+            height: 100px;
+            background: #ddd;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            margin: 0 auto;
+            position: relative;
+            transition: all 0.4s ease;
+        }
+
+        .bulb.on {
+            background: #fff;
+            box-shadow: 0 0 60px rgba(255, 255, 0, 0.8),
+                        0 0 100px rgba(255, 255, 0, 0.6),
+                        0 0 140px rgba(255, 255, 0, 0.4);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                box-shadow: 0 0 60px rgba(255, 255, 0, 0.8),
+                            0 0 100px rgba(255, 255, 0, 0.6),
+                            0 0 140px rgba(255, 255, 0, 0.4);
+            }
+            to {
+                box-shadow: 0 0 80px rgba(255, 255, 0, 1),
+                            0 0 120px rgba(255, 255, 0, 0.8),
+                            0 0 160px rgba(255, 255, 0, 0.6);
+            }
+        }
+
+        .bulb-base {
+            width: 50px;
+            height: 30px;
+            background: #888;
+            margin: -5px auto 0;
+            border-radius: 0 0 10px 10px;
+        }
+
+        .cord {
+            width: 2px;
+            height: 80px;
+            background: #666;
+            margin: 0 auto;
+            position: relative;
+            top: -100px;
+        }
+
+        .switch-container {
+            margin-top: 60px;
+        }
+
+        .switch {
+            width: 160px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            position: relative;
+            cursor: pointer;
+            margin: 0 auto;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .switch:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+
+        .switch-button {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(145deg, #e0e0e0, #ffffff);
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 5px;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .switch.on .switch-button {
+            left: 82px;
+            background: linear-gradient(145deg, #ffd700, #ffed4e);
+        }
+
+        .status-text {
+            margin-top: 30px;
+            font-size: 28px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        body.light-off .star {
+            opacity: 0.8;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .instruction {
+            margin-top: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body class="light-off">
+    <div class="stars" id="stars"></div>
+    
+    <div class="container">
+        <div class="room">
+            <div class="light-bulb" onclick="toggleLight()">
+                <div class="cord"></div>
+                <div class="bulb" id="bulb"></div>
+                <div class="bulb-base"></div>
+            </div>
+
+            <div class="switch-container">
+                <div class="switch" id="switch" onclick="toggleLight()">
+                    <div class="switch-button"></div>
+                </div>
+            </div>
+
+            <div class="status-text" id="status">Lampu Mati</div>
+            <div class="instruction">Klik lampu atau tombol untuk menyalakan!</div>
+        </div>
+    </div>
+
+    <script>
+        let isLightOn = false;
+
+        // Generate stars
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 100; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDelay = Math.random() * 3 + 's';
+            starsContainer.appendChild(star);
+        }
+
+        function toggleLight() {
+            isLightOn = !isLightOn;
+            
+            const body = document.body;
+            const bulb = document.getElementById('bulb');
+            const switchEl = document.getElementById('switch');
+            const status = document.getElementById('status');
+
+            if (isLightOn) {
+                body.classList.remove('light-off');
+                body.classList.add('light-on');
+                bulb.classList.add('on');
+                switchEl.classList.add('on');
+                status.textContent = 'Lampu Menyala';
+            } else {
+                body.classList.remove('light-on');
+                body.classList.add('light-off');
+                bulb.classList.remove('on');
+                switchEl.classList.remove('on');
+                status.textContent = 'Lampu Mati';
+            }
+        }
+    </script>
+</body>
+</html>
